@@ -538,7 +538,8 @@ function isActiveHazard(status) {
 }
 
 function isActiveStatus(status) {
-  if (!status || status === 'none' || status === 'normal') {
+  // Whisker can retain a positive level alongside an explicit NoHazards status.
+  if (!status || status === 'none' || status === 'normal' || status === 'NoHazards') {
     return false;
   }
   if (status === 'ReviewedNotFire' || status === 'ReviewedSuspicious') {

@@ -146,6 +146,29 @@ assert.equal(normalLevelStatus.electricalFireHazard, false);
 assert.equal(normalLevelStatus.utilityFireHazard, false);
 assert.equal(normalLevelStatus.hazardStatus, 'no_hazards');
 
+// A retained level of 2 with NoHazards used to produce 0|hazard_detected|false|false|true|false|false.
+for (const [ufhStatus, expectedHazard] of [
+  ['NoHazards', false],
+  ['Unreviewed', true],
+  ['Active', true],
+]) {
+  const utilityStatus = normalizeWhiskerStatus({
+    sites: [{ isPowerQualityHazard: false }],
+    devices: [{
+      isFire: false,
+      fireHazardStatus: {
+        efhStatus: { status: 'ReviewedNotFire', level: 0 },
+        ufhStatus: { status: ufhStatus, level: 2 },
+      },
+    }],
+  });
+  assert.equal(utilityStatus.utilityFireHazard, expectedHazard, ufhStatus);
+  assert.equal(utilityStatus.hazardStatus, expectedHazard ? 'hazard_detected' : 'reviewed_not_fire');
+  assert.equal(utilityStatus.fireHazard, false);
+  assert.equal(utilityStatus.electricalFireHazard, false);
+  assert.equal(utilityStatus.powerQualityHazard, false);
+}
+
 // active status with level > 0 should trigger hazard
 const activeStatus = normalizeWhiskerStatus({
   user_id: 123,
